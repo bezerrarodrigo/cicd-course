@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import request from 'supertest'
 import app from '../src/app.js'
+
+afterEach(() => {
+  vi.unstubAllEnvs()
+})
 
 describe('Quotes API', () => {
   it('returns a list of quotes', async () => {
@@ -24,13 +28,21 @@ describe('Quotes API', () => {
     expect(response.body).toEqual({ error: 'Quote not found' })
   })
 
-  it('returns a welcome message', async () => {
+  it('returns the default welcome message when no environment value is set', async () => {
+    vi.stubEnv('WELCOME_MESSAGE', undefined)
+
     const response = await request(app).get('/')
 
     expect(response.status).toBe(200)
-    expect(response.body).toEqual({
-      message: process.env.WELCOME_MESSAGE
-    })
+    expect(response.body).toEqual({ message: 'Bem-vindo à API de citações!' })
   })
-  
+
+  it('returns the configured welcome message', async () => {
+    vi.stubEnv('WELCOME_MESSAGE', 'Welcome to the API!')
+
+    const response = await request(app).get('/')
+
+    expect(response.status).toBe(200)
+    expect(response.body).toEqual({ message: 'Welcome to the API!' })
+  })
 })
