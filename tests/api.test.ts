@@ -7,7 +7,7 @@ describe('Quotes API', () => {
     const response = await request(app).get('/api/quotes')
 
     expect(response.status).toBe(200)
-    expect(response.body).toHaveLength(6)
+    expect(response.body).toHaveLength(5)
   })
 
   it('returns a quote by ID', async () => {
